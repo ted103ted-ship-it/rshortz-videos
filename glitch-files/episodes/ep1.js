@@ -239,7 +239,7 @@ ep.beats = [
       { set: 'subway', w: 1.3, act: (S, u) => { sitMaya(S, { head: [0, 0] }); sitOld(S, { head: [0, .25] }); extras(S); },
         cam: { p: [.8, 1.25, -.9], p2: [1.2, 1.3, -.2], l: [1.6, 1.35, 1.1], fov: 34, ap: .005 } },
       { set: 'subway', w: 1, act: (S, u) => { sitMaya(S); sitOld(S, { head: [0, u > .5 ? -.05 : .25], expr: 'neutral' }); extras(S); },
-        cam: { p: S => wp(S.c.old.head, -.25, .05, -.9), p2: S => wp(S.c.old.head, -.15, .1, -.7), l: S => wp(S.c.old.head, 0, .2, 0), fov: 32, ap: .006 } },
+        cam: { p: S => wp(S.c.old.head, -.45, .05, -2.0), p2: S => wp(S.c.old.head, -.3, .12, -1.6), l: S => wp(S.c.old.head, 0, .2, 0), fov: 32, ap: .006 } },
     ] },
   { spk: 'maya', text: 'At Clark Street, a guy with a bike needed off, so I stepped out onto the platform to let him by.', flag: 'CLARK STREET',
     shots: [
@@ -267,7 +267,7 @@ ep.beats = [
       { set: 'subway', w: 1.2, act: (S, u) => { const sd = S.set.userData; sd.setMode('station'); sd.setDoors(1); extras(S); hidePaper(S); S.c.maya.pose({ x: 3.6, z: .2, ry: -2.4, t: S.t, head: [0, 0], expr: 'scared' }); },
         cam: { p: [4.6, 1.85, -.9], p2: [4.0, 1.75, -.7], l: [1.6, .8, 1.1], fov: 38, ap: .003 }, fx: { glitch: [[0, .35, .8]] } },
       { set: 'subway', w: 1, act: (S, u) => { S.set.userData.setMode('station'); extras(S); S.c.maya.pose({ x: 3.6, z: .2, ry: -2.4, t: S.t, head: [lerp(-.3, .3, smooth(u)), .05], expr: 'shocked' }); },
-        cam: { p: S => wp(S.c.maya.head, -.9, .25, -.5), p2: S => wp(S.c.maya.head, -.75, .22, -.4), l: S => wp(S.c.maya.head, 0, .25, 0), fov: 30, ap: .006 }, sfx: [[.05, 'sting', .7]] },
+        cam: { p: S => wp(S.c.maya.head, -1.5, .25, -.9), p2: S => wp(S.c.maya.head, -1.25, .24, -.75), l: S => wp(S.c.maya.head, 0, .25, 0), fov: 30, ap: .006 }, sfx: [[.05, 'sting', .7]] },
     ] },
   { spk: 'maya', text: 'Then the speaker crackled. "Next stop... Clark Street."', flag: 'NEXT STOP',
     shots: [
@@ -279,7 +279,7 @@ ep.beats = [
       { set: 'subway', w: 1, act: (S, u) => { const sd = S.set.userData; sd.setMode(u < .55 ? 'tunnel' : 'station'); sd.setLed('CLARK ST'); sitMaya(S, { head: [.5, 0], expr: 'scared' }); extras(S); },
         cam: { p: [-1.2, 1.75, -.7], p2: [-.6, 1.7, -.5], l: [3.2, 1.45, 1.55], fov: 40, ap: .002 }, sfx: [[.4, 'brake', .8]] },
       { set: 'subway', w: 1, act: (S, u) => { S.set.userData.setMode('station'); sitMaya(S, { head: [.4, -.05], expr: 'shocked' }); extras(S); },
-        cam: { p: S => wp(S.c.maya.head, .2, .3, 1.1), p2: S => wp(S.c.maya.head, .15, .28, .8), l: S => wp(S.c.maya.head, 0, .25, 0), fov: 30, ap: .006 } },
+        cam: { p: S => wp(S.c.maya.head, .3, .25, 2.0), p2: S => wp(S.c.maya.head, .2, .26, 1.6), l: S => wp(S.c.maya.head, 0, .25, 0), fov: 30, ap: .006 } },
     ] },
   { spk: 'maya', text: 'My phone said 9:12. The texts I sent my sister were still sitting there. Not delivered. Like I never typed them.',
     shots: [
@@ -307,7 +307,7 @@ ep.beats = [
   { spk: 'maya', text: 'M. A. Y. A. My name.', hold: 1.2, tail: .5,
     shots: [
       { set: 'subway', w: 1, act: (S, u) => { S.set.userData.setMode('station'); oldStand(S, 1); paperUp(S, 1); },
-        cam: { p: [4.18, 2.03, 4.05], p2: [4.16, 2.02, 4.22], l: [4.16, 2.02, 4.55], fov: 30, ap: .009 }, fx: { glitch: [[0, .2, .6], [1.1, .25, .8]] } },
+        cam: { p: [4.2, 2.03, 3.75], p2: [4.18, 2.02, 3.95], l: [4.18, 2.0, 4.48], fov: 30, ap: .008 }, fx: { glitch: [[0, .2, .6], [1.1, .25, .8]] } },
       { set: 'subway', w: 1, act: (S, u) => { S.set.userData.setMode('station'); oldStand(S, 0); S.p.paper.visible = false; },
         cam: { p: S => wp(S.c.old.head, 0, .2, -1.3), p2: S => wp(S.c.old.head, 0, .25, -.95), l: S => wp(S.c.old.head, 0, .27, 0), fov: 30, ap: .008 }, fx: { glitch: [[1.0, .6, 1.2]], hum: 1 }, sfx: [[1.0, 'hit', 1]] },
     ] },
