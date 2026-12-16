@@ -58,7 +58,7 @@ function lockScreen(c, w, h) {
 }
 
 // ---------- hollow blocky car (faces +z) ----------
-function car(color, name) {
+export function car(color, name) {
   const g = new THREE.Group(); g.name = name; const body = mat(color, { rough: .35, metal: .3 }), dark = mat('#1b1c20'), trim = mat('#2a2b30');
   g.add(box(1.9, .12, 4.3, dark, 0, .3, 0));                       // floor
   for (const s of [-1, 1]) {
@@ -130,7 +130,7 @@ function buildHighway() {
 }
 
 // ---------- gas station ----------
-function buildGas() {
+export function buildGas() {
   const g = new THREE.Group(), ud = g.userData;
   const asph = canvasTex(256, 256, speckle('#3a3b3f', ['#323337', '#45464b', '#2b2c30'], 2500, 12), { repeat: [16, 16] });
   g.add(box(80, .1, 80, mat('#fff', { map: asph, rough: .85, unique: true }), 0, -.05, 0, { cast: false }));

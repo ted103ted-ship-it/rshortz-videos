@@ -131,6 +131,7 @@ export class Char {
       A.add(box(.19, .56, .22, mat(o.sleeve || o.top || '#3b4fa0'), 0, -.26, 0));
       A.add(box(.17, .14, .19, skinM, 0, -.6, 0));
     });
+    if (o.castL) { this.castL = box(.24, .5, .27, mat('#f2f0ea'), 0, -.36, 0); this.armL.add(this.castL); }
     this.handR = new THREE.Group(); this.handR.position.set(0, -.64, .04); this.armR.add(this.handR);
     this.handL = new THREE.Group(); this.handL.position.set(0, -.64, .04); this.armL.add(this.handL);
     // head
