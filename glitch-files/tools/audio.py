@@ -184,7 +184,9 @@ def music(dur, intensity_end):
         i = int(p * SR); a = (p / dur - .45) / .55
         hb[i:i + len(k)] += k[:n - i] * a; j = i + int(.28 * SR); hb[j:j + len(k)] += k[:n - j] * a * .7
         p += 1.05 - .35 * a
-    m = drone * .16 + wind + pad + box + hb * .9
+    # the recurring score now comes from assets/eerie_theme.wav (tools/theme.py), mixed in by tools/mux.py;
+    # per episode we keep only the wind and the heartbeat that builds toward the cliffhanger
+    m = wind + hb * .9
     m *= (.75 + .25 * prog * intensity_end)
     return m
 
