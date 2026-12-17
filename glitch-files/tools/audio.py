@@ -60,6 +60,12 @@ def sfx(name, dur=None):
         hiss = bp(noise(.9), 1500, 7000) * env(int(.9 * SR), .05, .4, 3) * .35
         x = np.zeros(int(1.9 * SR)); x[:len(a)] += a * .5; x[int(.42 * SR):int(.42 * SR) + len(b)] += b * .5; x[int(1.0 * SR):int(1.0 * SR) + len(hiss)] += hiss
         return x
+    if name == 'clink':  # a spoon tapping a ceramic mug
+        t = tt(.9); s = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in [(2830, 1, 9), (4170, .6, 12), (6350, .35, 16), (1460, .25, 7)])
+        return norm(s * env(len(t), .001, .85, 1.5) + bp(noise(.9), 3000, 9000) * env(len(t), .001, .01, 8) * .3, .6)
+    if name == 'drawer':  # a kitchen drawer sliding open on runners
+        d = .55; n = int(d * SR); rum = bp(noise(d), 180, 1400) * (.6 + .4 * np.abs(np.sin(tt(d) * 90)))
+        return norm(rum * env(n, .04, .45, 2) + lp(noise(d), 400) * env(n, .5, .05, 1) * 0, .5)
     if name == 'knock':  # one knuckle knock on a wall: a short wooden thud
         t = tt(.35); body = np.sin(2 * np.pi * 170 * t) * env(len(t), .002, .07, 4) + .5 * np.sin(2 * np.pi * 95 * t) * env(len(t), .002, .1, 4)
         tap = lp(noise(.35), 1800) * env(len(t), .001, .02, 6)
