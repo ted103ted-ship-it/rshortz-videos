@@ -71,10 +71,11 @@ ep.beats = [
       { set: 'ridge', w: 1.2, amb: 'road', act: (S) => { jess(S, { head: [.2, .05] }); }, cam: { p: [-1.6, 2.3, -2.2], p2: [-1.2, 2.1, -1.7], l: [.3, 1.0, 3.2], fov: 50, ap: .0008, focus: 3 }, fx: { fadeIn: .6 } },
       { set: 'ridge', w: 1, act: (S) => { }, cam: CANYON, fx: { hum: .3 } },
     ] },
-  { spk: 'jess', text: 'Last Saturday I hiked up there with my friend Mara. She stopped to tie her shoe, so I got to the railing first.',
+  { spk: 'jess', text: 'Last Saturday I hiked up there with my friend Mara. The view is unreal. Red rock for miles, and it\'s so quiet up there you can hear your own heartbeat. Mara stopped to tie her shoe, so I got to the railing first.',
     shots: [
       { set: 'ridge', w: 1.2, act: (S, u) => { const k = smooth(seg(u, 0, .7)); S.c.jess.pose({ x: lerp(.3, JESS.x, k), z: lerp(-4.5, JESS.z, k), ry: 0, walk: k < 1 ? S.t : null, t: S.t, expr: 'happy' }); S.c.mara.pose({ x: .7, z: -6.2, ry: .2, sit: false, t: S.t, lean: .9, head: [0, .6], armR: [-1.2, 0], armL: [-1.2, 0] }); },
         cam: { p: [1.5, 1.5, 2.2], p2: [1.4, 1.5, 1.9], l: S => wp(S.c.jess.head, 0, -.3, -1.5), fov: 42, ap: .002 }, sfx: [[.15, 'step', .25], [.4, 'step', .25], [.65, 'step', .25]] },
+      { set: 'ridge', w: 1.1, act: (S) => { jess(S, { expr: 'happy', head: [.3, -.1] }); }, cam: { ...CANYON, p: [2.4, 2.2, -.6], p2: [2.0, 2.1, -.3], l: [-2, -4, 70] }, fx: { hum: .2 } },
     ] },
   { spk: 'jess', text: 'I cupped my hands around my mouth and yelled hello. And the echo came back, clear as anything.',
     shots: [
