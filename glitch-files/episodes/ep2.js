@@ -46,7 +46,7 @@ function coinFace(c, w) {
   c.font = '900 34px Inter'; c.textAlign = 'center'; c.fillText('2027', w / 2, w * .74);
 }
 
-function buildShop(E) {
+export function buildShop(E) {
   const g = new THREE.Group(), ud = g.userData;
   const floorT = canvasTex(256, 256, (c, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = (x + y) % 2 ? '#d9d4c7' : '#3c4a5a'; c.fillRect(x * 64, y * 64, 64, 64); } c.globalAlpha = .08; speckle('rgba(0,0,0,0)', ['#000', '#fff'], 900)(c, w, h); }, { repeat: [5, 4] });
   g.add(box(11, .1, 8, mat('#fff', { map: floorT, rough: .55, unique: true }), 0, -.05, -.5));

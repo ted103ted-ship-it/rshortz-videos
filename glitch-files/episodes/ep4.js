@@ -16,7 +16,7 @@ function guestCheck(c, w, h) {
   scrawl(c, 'thanks hon!', 40, 330, 26, '#1d2c6e', 44);
 }
 
-function buildDiner() {
+export function buildDiner() {
   const g = new THREE.Group(), ud = g.userData;
   const floorT = canvasTex(256, 256, (c, w, h) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { c.fillStyle = (x + y) % 2 ? '#111' : '#eee9dc'; c.fillRect(x * 32, y * 32, 32, 32); } }, { repeat: [5, 4] });
   g.add(box(11, .1, 8, mat('#fff', { map: floorT, rough: .4, unique: true }), 0, -.05, -.5));

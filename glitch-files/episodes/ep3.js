@@ -98,7 +98,7 @@ export function car(color, name) {
 const seatPos = (carObj, seat) => { const s = carObj.userData.seats[seat]; return [carObj.position.x + s[0], carObj.position.y + s[1], carObj.position.z + s[2]]; };
 
 // ---------- highway ----------
-function buildHighway() {
+export function buildHighway() {
   const g = new THREE.Group(), ud = g.userData;
   const roadT = canvasTex(256, 512, (c, w, h) => { speckle('#3b3c40', ['#333438', '#46474b', '#2c2d31'], 2500, 8)(c, w, h); c.fillStyle = '#f2f2f2'; c.fillRect(w / 2 - 5, 0, 10, h * .45); c.fillStyle = '#e8c12e'; c.fillRect(8, 0, 8, h); c.fillRect(w - 16, 0, 8, h); }, { repeat: [1, 20] });
   ud.roadT = roadT;
