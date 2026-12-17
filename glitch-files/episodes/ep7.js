@@ -157,7 +157,7 @@ ep.beats = [
         cam: { p: S => rel(S.c.jo.head, S.c.jo, -.3, .05, 2.3), p2: S => rel(S.c.jo.head, S.c.jo, -.2, .08, 1.8), l: S => wp(S.c.jo.head, 0, .22, 0), fov: 34, ap: .006 }, fx: { glitch: [[.55, .5, 1.2]] }, sfx: [[.55, 'hit', 1]] },
     ] },
 ];
-ep.end = { l1: 'TIME FROZE...', l3: 'AND SHE SAW IT?', cta: 'Follow for Part 2 ↓', dur: 3.6 };
+ep.end = { l1: 'TIME FROZE...', l3: 'SOMEONE STOPPED IT?', cta: 'Follow for Part 2 ↓', dur: 3.6 };
 ep.upload = {
   title: 'The whole diner froze at 2:13 AM… except one old man ☕⏸️ #shorts',
   description: "2:13 AM. I was pouring coffee and the whole diner just… stopped. The coffee hung in the air. The pancake floated. ⏸️\nThe only thing still moving was the old man in booth 3. He looked up at me and said, \"You're not supposed to be awake for this.\"\nHe left a napkin: \"Hold still.\" Tonight it's 2:12… and he just walked back in. 👇 Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #timestop #diner #storytime #unexplained #animation #shorts #fyp",

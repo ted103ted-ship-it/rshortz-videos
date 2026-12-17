@@ -18,7 +18,7 @@ for k, (i, b) in enumerate(lines):
     inp += ['-i', O('voice', f'{ep}_b{i:02d}.mp3')]
     ms = int(1000 * (b['audioStart'] if b.get('audioStart') is not None else b['start']))
     fl.append(f'[{k + 2}:a]aresample=48000,adelay={ms}|{ms},volume=1.0[v{k}]')
-fl.append(''.join(f'[v{k}]' for k in range(len(lines))) + f'amix=inputs={len(lines)}:normalize=0,aformat=channel_layouts=stereo,asplit=2[voice][key]')
+fl.append(''.join(f'[v{k}]' for k in range(len(lines))) + f'amix=inputs={len(lines)}:normalize=0,aformat=channel_layouts=stereo,apad=whole_dur={meta["duration"]:.3f},asplit=2[voice][key]')
 fl.append('[1:a][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[bed]')
 fl.append('[bed][voice]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]')
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fl), '-map', '0:v', '-map', '[a]', *ENC, '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', O(f'glitch-{ep}_final.mp4')], check=True)

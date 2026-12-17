@@ -237,7 +237,7 @@ export class Engine {
     line(e.top || 'PART 1', 700, '#ffffff', 40, .1);
     line(e.l1, 840, '#9dff7a', 66, .35, true);
     line(e.l2 || '...OR', 950, '#ffffff', 50, .8);
-    line(e.l3, 1060, '#ff5a6e', 66, 1.15, true);
+    line(e.l2 ? e.l3 : e.l3.replace(/^OR\s+/, ''), 1060, '#ff5a6e', 66, 1.15, true); // the default '...OR' already says OR
     line(e.cta || 'Follow for Part 2 ↓', 1230, '#e8e8f0', 36, 1.6);
   }
 }
