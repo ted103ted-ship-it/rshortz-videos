@@ -60,6 +60,10 @@ def sfx(name, dur=None):
         hiss = bp(noise(.9), 1500, 7000) * env(int(.9 * SR), .05, .4, 3) * .35
         x = np.zeros(int(1.9 * SR)); x[:len(a)] += a * .5; x[int(.42 * SR):int(.42 * SR) + len(b)] += b * .5; x[int(1.0 * SR):int(1.0 * SR) + len(hiss)] += hiss
         return x
+    if name == 'knock':  # one knuckle knock on a wall: a short wooden thud
+        t = tt(.35); body = np.sin(2 * np.pi * 170 * t) * env(len(t), .002, .07, 4) + .5 * np.sin(2 * np.pi * 95 * t) * env(len(t), .002, .1, 4)
+        tap = lp(noise(.35), 1800) * env(len(t), .001, .02, 6)
+        return norm(body + tap * .6, .8)
     if name == 'hit':
         t = tt(2.2); sub = np.sin(2 * np.pi * (55 * np.exp(-t * 1.5) + 28) * t) * env(len(t), .005, 2.0, 2.2)
         crack = lp(noise(2.2), 3000) * env(len(t), .002, .25, 8)
