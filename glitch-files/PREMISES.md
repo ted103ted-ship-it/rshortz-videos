@@ -20,7 +20,7 @@ Retired: ep40 (repeated ep28) was removed from the upload queue.
 - ep14 DUE DATE: the record says I was always here
 - ep15 ECHO POINT: the echo answered back
 - ep16 FOURTEEN STEPS: the stairs had one more step
-- ep17 PAUSE: the world froze for a second
+- ep17 PAUSE: the world froze for a second (overlaps ep7; kept by the user's choice. Do not count it as a precedent)
 - ep18 HALF A SECOND: my reflection was late
 - ep19 BACKGROUND: the same stranger is in all my photos
 - ep20 RAIN LINE: rain with a hard edge
