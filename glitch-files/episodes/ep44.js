@@ -104,7 +104,7 @@ ep.beats = [
       { set: 'gas', w: 1.3, act: (S) => { gas(S, { abe: { expr: 'blank', noBlink: true } }); nico(S, { ...OUT, ry: Math.PI, armR: [-.9, -.1], expr: 'scared', noBlink: true }); }, cam: { p: [.2, 2.2, -2.0], p2: [.2, 4.5, 3.0], l: [-.2, 1.3, -7.3], l2: [-.2, 1.2, -7.6], fov: 48, ap: .001 }, fx: { glitch: [[.5, .3, 1.0]] }, sfx: [[.5, 'hit', .8], [.5, 'sting', .6]] },
     ] },
 ];
-ep.end = { l1: 'A WRONG DOOR...', l3: 'OR A SHORTCUT THROUGH THE WORLD?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
+ep.end = { l1: 'A WRONG DOOR...', l3: 'OR A SHORTCUT HOME?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
 ep.upload = {
   title: 'I walked out of my corner store… and ended up 1,100 miles away 😨 #shorts',
   description: "4 AM, pouring rain, a quick coffee run at the corner store by my place. I pushed the door open and stepped out into a warm orange evening at a gas station in the middle of nowhere.\nMy phone said 7:05 PM, Dry Creek, Nevada. Then the clerk from my corner store waved me in and said: you're back early. Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #teleport #storytime #unexplained #gasstation #shorts",
