@@ -134,6 +134,10 @@ def sfx(name, dur=None):
         d = dur or 3.0; t = tt(d); f = 80 + 900 * (t / d) ** 2
         s = np.sin(2 * np.pi * np.cumsum(f) / SR) * .3 + hp(noise(d), 1000) * (t / d) ** 2 * .3
         return s * (t / d) ** 1.5 * .5
+    if name == 'creak':  # an old door hinge: a slow, wavering groan
+        d = 1.1; t = tt(d); f = 210 + 60 * np.sin(t * 5.5) + 40 * t; ph = 2 * np.pi * np.cumsum(f) / SR
+        saw = (ph / (2 * np.pi)) % 1 * 2 - 1; grit = 1 + .5 * (np.sin(t * 2 * np.pi * 31) > .3)
+        return norm(bp(saw * grit, 300, 2400) * env(len(t), .15, .35, 2), .45)
     if name == 'pen':
         d = .8; return bp(noise(d), 2000, 7000) * (np.sin(tt(d) * 60) > 0) * env(int(d * SR), .03, .6, 2) * .3
     raise KeyError(name)
