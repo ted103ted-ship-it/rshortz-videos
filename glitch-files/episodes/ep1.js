@@ -52,7 +52,7 @@ function phoneScreen(mode) {
 function tiles(color, grout) { return (c, w, h) => { c.fillStyle = grout; c.fillRect(0, 0, w, h); const r = rng(5); for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { const v = 235 + r() * 18 | 0; c.fillStyle = color === 'white' ? `rgb(${v},${v},${v - 6})` : color; c.fillRect(x * 64 + 3, y * 32 + 3, 58, 26); } }; }
 
 // ---------- sets ----------
-function buildSubway(E) {
+export function buildSubway(E) {
   const g = new THREE.Group(); const ud = g.userData;
   const wallM = mat('#c3c9d2', { rough: .45, metal: .35 }), floorT = canvasTex(256, 256, speckle('#5b5f66', ['#4a4e55', '#70747c', '#393c42'], 1600), { repeat: [10, 2] });
   const floorM = mat('#ffffff', { map: floorT, rough: .9, unique: true });
