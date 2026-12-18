@@ -49,3 +49,4 @@ Retired: ep40 (repeated ep28) was removed from the upload queue.
 - ep43 ROUTE ZERO: a bus that isn't on any schedule stopped for me
 - ep44 WRONG DOOR: I walked out of a shop and ended up in another state
 - ep45 MY TUNE: a stranger was whistling a tune I made up and never shared
+- ep46 TWO R'S: my hometown's name is spelled differently overnight and only I remember the old way
