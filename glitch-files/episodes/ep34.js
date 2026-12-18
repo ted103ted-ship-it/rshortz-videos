@@ -125,7 +125,7 @@ ep.beats = [
       { set: 'insert', w: 1.4, act: () => {}, cam: { p: [0, 100, 1.75], p2: [0, 99.95, 1.5], l: [0, 100, 0], l2: [0, 99.95, 0], fov: 56, ap: .0005 }, fx: { glitch: [[1.0, .35, 1.0]] }, sfx: [[.1, 'paper', .4], [1.0, 'hit', .8], [1.0, 'sting', .6]] },
     ] },
 ];
-ep.end = { l1: 'A STRANGER...', l3: 'OR A LOOP HE CAN'T ESCAPE?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
+ep.end = { l1: 'A STRANGER...', l3: 'OR A LOOP WITH NO WAY OUT?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
 ep.upload = {
   title: 'The same woman was waiting in EVERY train car I walked into… 🧶 #shorts',
   description: "Last train home. An old woman across from me was knitting a red scarf and staring at me the whole ride.\nSo I moved to the next car. She was already there, and the scarf was longer. I moved again. Same thing.\nThen she told me I try this every night, and showed me what she'd knitted into the end. Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #subway #timeloop #storytime #unexplained #shorts",
