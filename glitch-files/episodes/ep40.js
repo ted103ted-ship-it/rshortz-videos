@@ -116,7 +116,7 @@ const PHONE = { p: [-6.6, 1.75, 3.45], p2: [-6.55, 1.75, 3.35], l: S => wp(S.c.o
 ep.beats = [
   { spk: 'owen', text: "I've lived in apartment 4C for four years. I know every inch of it. Which is why, last Tuesday, I noticed the door.", flag: 'TUESDAY · 8:40 PM', hold: .3,
     shots: [
-      { set: 'apt', w: 1.3, act: (S, u) => { apt(S); owen(S, { x: lerp(1.6, STAND.x, smooth(u)), z: lerp(2.8, STAND.z, smooth(u)), ry: lerp(-Math.PI * .7, STAND.ry, smooth(u)), walk: u < .92 ? S.t : null }); }, cam: WIDE, fx: { fadeIn: .6 }, sfx: [[.2, 'step', .2], [.45, 'step', .2], [.7, 'step', .2]] },
+      { set: 'apt', w: 1.3, act: (S, u) => { apt(S); owen(S, { x: lerp(-1.6, STAND.x, smooth(u)), z: lerp(.2, STAND.z, smooth(u)), ry: lerp(-.42, STAND.ry, smooth(u)), walk: u < .92 ? S.t : null }); }, cam: WIDE, fx: { fadeIn: .6 }, sfx: [[.2, 'step', .2], [.45, 'step', .2], [.7, 'step', .2]] },
       { set: 'apt', w: 1, act: (S) => { apt(S); owen(S, { expr: 'suspicious' }); }, cam: OFACE },
     ] },
   { spk: 'owen', text: 'Plain. White. Brass knob. Right in my living room wall, between the lamp and the bookshelf. Like it had always been there.',
@@ -167,7 +167,7 @@ ep.beats = [
       { set: 'apt', w: 1.2, act: (S, u) => { apt(S, { door: 1 - smooth(Math.max(0, u - .35) * 1.6) }); owen(S, { visible: false }); }, cam: { p: [-1.2, 1.7, 1.2], p2: [-1.35, 1.7, 1.3], l: [-4.0, 1.2, 2.2], fov: 46, ap: .002 }, fx: { glitch: [[.75, .3, 1.0]] }, sfx: [[.4, 'creak', .5], [.75, 'hit', .8], [.75, 'sting', .6]] },
     ] },
 ];
-ep.end = { l1: 'A DOOR THAT WAS NEVER THERE...', l3: 'OR A LIFE THAT WAS NEVER MINE?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
+ep.end = { l1: 'A DOOR TO NOWHERE...', l3: 'OR A LIFE THAT IS NOT MINE?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
 ep.upload = {
   title: 'A door appeared in my apartment… behind it was a room with MY stuff 🚪 #shorts',
   description: "Four years in the same apartment, and one night there was a door in my living room wall that had never been there.\nBehind it: a bedroom with my lost jacket on the chair and a photo of me with a woman I have never met.\nThen my mom called asking for someone named Elliot. Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #apartment #storytime #unexplained #parallelworld #shorts",
