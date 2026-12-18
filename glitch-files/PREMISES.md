@@ -1,0 +1,51 @@
+# Glitch Files: used premises
+
+The user's rule: never repeat an idea. Before writing a new episode, read this whole list. Do not reuse the central glitch of any entry below, even with a new setting, characters or twist. Add the new episode's line here in the same commit as its script.
+
+Retired: ep40 (repeated ep28) was removed from the upload queue.
+
+- ep1 THIRTY MINUTES: stepped off a train for two seconds; the clock jumped back half an hour
+- ep2 THE RECEIPT: a silent regular customer who seems to be from another time
+- ep3 CAR TWO: two cars, one person short
+- ep4 THE LAST DINER: a place that disappeared
+- ep5 SAME JOKE: a coworker repeats the same day (time loop)
+- ep6 THE LOBBY: saw my double
+- ep7 HOLD STILL: time stopped
+- ep8 CALLER ID: call from yourself
+- ep9 NO 4B: person erased from reality
+- ep10 TWO MOONS: something in the sky only I could see
+- ep11 DRYER 7: lost time
+- ep12 MILE 47: highway loop
+- ep13 AISLE 9: endless aisle
+- ep14 DUE DATE: the record says I was always here
+- ep15 ECHO POINT: the echo answered back
+- ep16 FOURTEEN STEPS: the stairs had one more step
+- ep17 PAUSE: the world froze for a second
+- ep18 HALF A SECOND: my reflection was late
+- ep19 BACKGROUND: the same stranger is in all my photos
+- ep20 RAIN LINE: rain with a hard edge
+- ep21 IN HERE: heard someone call me from the other room, but they weren't home
+- ep22 KNOCK BACK: something knocks on a wall that has nothing behind it
+- ep23 STILL WARM: an object vanished in front of me and came back days later
+- ep24 FLOOR 13: the elevator went to a floor that doesn't exist
+- ep25 READ AHEAD: a random book was describing what I was doing, as I did it
+- ep26 COIN VIEWER: the lookout viewer showed a town that isn't there
+- ep27 EXACT CHANGE: walked into my usual shop and it was decades ago
+- ep28 2:10: a door appeared in my home that was never there
+- ep29 THE USUAL: strangers at a place I'd never been knew me as a regular
+- ep30 MARTIN: I came back from lunch and my whole life at work belonged to someone else
+- ep31 PAGING THEO: a message from someone who's gone, in an ordinary place
+- ep32 THE PLAQUE: a memorial plaque with my own name on it
+- ep33 NIGHT LINE: a stranger on the radio was describing my drive as it happened
+- ep34 CAR SIX: the same stranger was waiting everywhere I went
+- ep35 6:42: photos of me I never took
+- ep36 LAST SEEN: found a missing poster of myself
+- ep37 FORTY-TWO: notes in my own handwriting I never wrote
+- ep38 EVERY HOUSE: my whole street turned into copies of my house
+- ep39 NOT THIS ONE: everyone in the room turned to look at me at once
+- ep40 THE FOURTH ROOM: a door appeared in my apartment that was never there (RETIRED: repeat of ep28)
+- ep41 LOST AND FOUND: a stranger returned something I hadn't lost yet
+- ep42 EMERGENCY LINE: I called for help from a building that no longer exists
+- ep43 ROUTE ZERO: a bus that isn't on any schedule stopped for me
+- ep44 WRONG DOOR: I walked out of a shop and ended up in another state
+- ep45 MY TUNE: a stranger was whistling a tune I made up and never shared
