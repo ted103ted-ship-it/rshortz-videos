@@ -122,7 +122,7 @@ ep.beats = [
       { set: 'ridge', w: 1, act: (S) => { stage(S, { step: .8, walt: { expr: 'blank', noBlink: true }, june: { expr: 'blank', noBlink: true }, n: { expr: 'shocked', noBlink: true } }); }, cam: { p: [-3.4, 2.0, -3.2], p2: [-3.1, 1.95, -2.9], l: [0, 1.3, -.4], fov: 48, ap: .001, focus: 4 }, fx: { glitch: [[.6, .35, 1.0]] }, sfx: [[.6, 'hit', .8], [.6, 'sting', .6]] },
     ] },
 ];
-ep.end = { l1: 'WHAT HAPPENS', l3: 'AT 6:42?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
+ep.end = { l1: 'A COINCIDENCE...', l3: 'OR A COUNTDOWN?', cta: 'Follow for Part 2 ↓', dur: 4.0 };
 ep.upload = {
   title: "An old couple asked me to take their photo… the camera was full of pictures of ME 📷 #shorts",
   description: "Sunset at a lookout. An older couple asked me to take their picture with their old digital camera.\nWhen I flicked back to check it, the photo before was me, at that railing, in my jacket, dated 1979. Then my car. Then one last photo of the three of us, stamped 6:42 today.\nMy watch said 6:38. Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #photo #storytime #unexplained #timeslip #shorts",
