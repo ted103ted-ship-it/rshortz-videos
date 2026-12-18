@@ -85,14 +85,19 @@ ep.beats = [
       { set: 'insert', w: 1, act: (S, u) => { dash(S, u > .55); }, cam: RADIO, sfx: [[.1, 'crackle', .5], [.5, 'tick', .4]] },
       { set: 'road', w: 1, act: (S) => { base(S, { radio: true, ben: { expr: 'suspicious', head: [-.3, .2] } }); }, cam: { p: [1.9, 1.55, 5.95], p2: [1.9, 1.55, 5.8], l: [2.1, 1.25, 3.4], fov: 52, ap: .002 } },
     ] },
-  { spk: 'host', text: "Go ahead, caller. You're on the night line.",
+  { spk: 'ben', text: "No music. No ads. Just people calling in, one after another, describing somebody else's drive home.",
+    shots: [
+      { set: 'road', w: 1, act: (S) => { base(S, { radio: true }); }, cam: CHASE },
+      { set: 'road', w: 1, act: (S) => { base(S, { radio: true, ben: { expr: 'suspicious', head: [.3, .1] } }); }, cam: FACE },
+    ] },
+  { spk: 'host', text: "Go ahead, caller. You're on the night line.", hold: .5,
     shots: [{ set: 'insert', w: 1, act: (S) => { dash(S, true); }, cam: RADIO, fx: { hum: .4 } }] },
   { spk: 'caller', text: "There's a red car in the right lane, just passing mile marker one-twelve. In a second, he's going to see a deer.",
     shots: [
       { set: 'road', w: 1, act: (S, u) => { base(S, { radio: true, mile: lerp(40, 8, u) }); }, cam: POV },
       { set: 'road', w: 1, act: (S) => { base(S, { radio: true, ben: { expr: 'worried', head: [.35, .1] } }); }, cam: FACE, fx: { hum: .6 } },
     ] },
-  { spk: 'ben', text: 'I was driving a red car. I looked up. Mile one-twelve. And a deer stepped out onto the shoulder, and watched me all the way past.',
+  { spk: 'ben', text: 'I was driving a red car. I looked up. Mile one-twelve. And a deer stepped out onto the shoulder, and watched me all the way past.', hold: .8,
     shots: [
       { set: 'road', w: 1, act: (S, u) => { base(S, { radio: true, mile: lerp(14, -4, u) }); }, cam: POV },
       { set: 'road', w: 1.2, act: (S, u) => { base(S, { radio: true, deer: lerp(30, 7, u) }); }, cam: POV, fx: { hum: .8 }, sfx: [[.4, 'drone', .4]] },
@@ -103,6 +108,8 @@ ep.beats = [
       { set: 'insert', w: 1, act: (S) => { dash(S, true); }, cam: RADIO, sfx: [[.3, 'tick', .4]] },
       { set: 'road', w: 1, act: (S) => { base(S, { radio: true, ben: { expr: 'scared', armL: [-1.1 + Math.sin(S.t * 30) * .03, -.1] } }); }, cam: { p: [1.9, 1.55, 5.95], p2: [1.9, 1.55, 5.85], l: [2.1, 1.25, 3.4], fov: 52, ap: .002 } },
     ] },
+  { spk: 'ben', text: "I checked later. There's no station at eighty-seven point seven. There never has been.", hold: .7,
+    shots: [{ set: 'insert', w: 1, act: (S) => { dash(S, true); }, cam: RADIO, fx: { hum: .8 } }] },
   { spk: 'host', text: 'And what happens next, caller?',
     shots: [{ set: 'road', w: 1, act: (S, u) => { base(S, { radio: true, exit: lerp(60, 30, u) }); }, cam: POV, fx: { hum: .9 } }] },
   { spk: 'caller', text: "He takes exit nine. Like he always does. Ben... don't take exit nine.", hold: 1.2, tail: .6,
@@ -112,7 +119,7 @@ ep.beats = [
       { set: 'road', w: 1, act: (S) => { base(S, { radio: true, exit: 11 }); }, cam: { p: [4.2, 1.3, 3.5], p2: [4.3, 1.25, 4.2], l: [5.6, 2.6, 11], fov: 46, ap: .001 }, fx: { glitch: [[.9, .35, 1.0]] }, sfx: [[.9, 'hit', .8], [.9, 'sting', .6]] },
     ] },
 ];
-ep.end = { l1: 'A COINCIDENCE...', l3: 'OR A WARNING?', cta: 'Follow for Part 2 ↓', dur: 3.6 };
+ep.end = { l1: 'A COINCIDENCE...', l3: 'OR A WARNING?', cta: 'Follow for Part 2 ↓', dur: 4.2 };
 ep.upload = {
   title: 'A caller on the radio was describing MY drive… then she said my name 📻 #shorts',
   description: "Same highway home every night. Last Tuesday the radio landed on a station I'd never heard: a host and a phone line. 📻\nThe caller described a red car passing mile marker 112, and said he was about to see a deer. Then I saw the deer.\nThen she said my name, and told me not to take my exit. Part 2 coming.\n\n#r-shortz #glitchfiles #glitchinthematrix #creepy #scarystories #radio #highway #storytime #unexplained #shorts",
