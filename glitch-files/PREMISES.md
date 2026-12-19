@@ -50,3 +50,4 @@ Retired: ep40 (repeated ep28) was removed from the upload queue.
 - ep44 WRONG DOOR: I walked out of a shop and ended up in another state
 - ep45 MY TUNE: a stranger was whistling a tune I made up and never shared
 - ep46 TWO R'S: my hometown's name is spelled differently overnight and only I remember the old way
+- ep47 PERSONAL EFFECTS: my own belongings were in a museum display, labeled as found over a hundred years ago
