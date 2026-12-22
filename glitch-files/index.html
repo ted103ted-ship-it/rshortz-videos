@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Inter;font-weight:700;src:url(fonts/Inter-Bold.otf)}
+@font-face{font-family:Inter;font-weight:800;src:url(fonts/Inter-ExtraBold.otf)}
+@font-face{font-family:Inter;font-weight:900;src:url(fonts/Inter-Black.otf)}
+body{margin:0;background:#000}
+</style></head><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import {Engine} from './engine/core.js';
+const Q=new URLSearchParams(location.search);
+await Promise.all([700,800,900].map(w=>document.fonts.load(`${w} 40px Inter`)));
+const ep=(await import(`./episodes/${Q.get('ep')}.js`)).default;
+let timings=null; try{const r=await fetch(`./episodes/${Q.get('ep')}.timings.json`); if(r.ok) timings=await r.json();}catch(e){}
+const E=new Engine(); window.E=E;
+window.info=E.load(ep,timings);
+window.meta=()=>E.meta();
+window.frame=(i,q=.93)=>E.frame(i).toDataURL('image/jpeg',q);
+window.ready=true;
+</script></body></html>
