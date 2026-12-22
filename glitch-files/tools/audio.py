@@ -155,6 +155,8 @@ def amb(name, d):
         return r * .55 + clack * .5
     if name == 'station':
         return lp(brown(d), 300) * .25 + bp(noise(d), 500, 3000) * .03 + np.sin(2 * np.pi * 120 * t) * .02
+    if name == 'silence':
+        return np.zeros(len(t))
     if name == 'shop':
         rain = bp(noise(d), 800, 6000) * .07 + (rs.random(len(t)) < .0006) * bp(noise(d), 1500, 5000) * 2.5
         return np.sin(2 * np.pi * 60 * t) * .05 + np.sin(2 * np.pi * 120 * t) * .02 + rain

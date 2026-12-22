@@ -56,3 +56,4 @@ Retired: ep40 (repeated ep28) was removed from the upload queue.
 - ep50 COUNTDOWN: every screen around me started showing the same countdown
 - ep51 NOON: at noon in a park, every shadow (people, lamp posts, benches) turns to point at me; my own points at a man on a bench who has none, and it shrinks as he walks over.
 - ep52 BOTH OF YOU: a neighbor greets "you both" while I walk home alone; wet bare footprints beside mine keep pace, then go on ahead into my house and lock the door from inside.
+- ep53 MUTE: at 2 a.m. in a corner store every sound in the world stops except my voice; the mute clerk writes "stop talking, you are the only thing it can still hear" as the lights go out row by row and footsteps approach.
