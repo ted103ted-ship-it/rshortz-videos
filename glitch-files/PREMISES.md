@@ -58,3 +58,4 @@ Retired: ep40 (repeated ep28) was removed from the upload queue.
 - ep52 BOTH OF YOU: a neighbor greets "you both" while I walk home alone; wet bare footprints beside mine keep pace, then go on ahead into my house and lock the door from inside.
 - ep53 MUTE: at 2 a.m. in a corner store every sound in the world stops except my voice; the mute clerk writes "stop talking, you are the only thing it can still hear" as the lights go out row by row and footsteps approach.
 - ep54 IN SYNC: everyone in a diner moves in perfect unison with me (mugs, ear scratch); when I freeze to test it, an old man raises his hand first and mine rises with his.
+- ep55 EARLY: every sound in my apartment arrives three seconds before the thing that makes it (the real event is silent); then I hear my lock turn, footsteps in the empty hall, and my own scream.
