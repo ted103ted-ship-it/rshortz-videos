@@ -114,9 +114,12 @@ export class Char {
     // legs
     this.legL = new THREE.Group(); this.legR = new THREE.Group();
     [[this.legL, -.135], [this.legR, .135]].forEach(([L, x]) => {
+      // thigh + shin (with a knee) so sitting puts the feet down instead of sticking the legs straight out
       L.position.set(x, 0, 0); this.hips.add(L);
-      L.add(box(.25, .74, .3, pants, 0, -.37, 0));
-      L.add(box(.27, .08, .36, shoes, 0, -.76, .03));
+      L.add(box(.25, .38, .3, pants, 0, -.19, 0));
+      const shin = new THREE.Group(); shin.position.y = -.37; L.add(shin); L.userData.shin = shin;
+      shin.add(box(.25, .38, .3, pants, 0, -.18, 0));
+      shin.add(box(.27, .08, .36, shoes, 0, -.39, .03));
     });
     // torso
     this.chest = new THREE.Group(); this.hips.add(this.chest);
@@ -176,8 +179,12 @@ export class Char {
       lL = Math.sin(ph) * .55; lR = -lL; aL = -lL * .7; aR = -lR * .7; bob = Math.abs(Math.cos(ph)) * .05;
     }
     this.hips.position.y = .8 + bob + breath * .3;
-    if (p.sit) { this.hips.position.y = (p.seatH ?? .5) + .02; lL = lR = -Math.PI / 2; }
+    // sit: seatH is the seat SURFACE height; the hips rest on it (thigh half-thickness .15) and the shins hang down from the knee
+    let kL = 0, kR = 0;
+    if (p.walk != null) { kL = Math.max(0, -lL) * .9; kR = Math.max(0, -lR) * .9; }
+    if (p.sit) { this.hips.position.y = (p.seatH ?? .5) + .15; lL = lR = -Math.PI / 2; kL = kR = Math.PI / 2; }
     this.legL.rotation.set(lL, 0, 0); this.legR.rotation.set(lR, 0, 0);
+    this.legL.userData.shin.rotation.set(kL, 0, 0); this.legR.userData.shin.rotation.set(kR, 0, 0);
     const A = (g, v, base) => { g.rotation.set(v ? v[0] : base, v && v[2] ? v[2] : 0, v ? (v[1] ?? 0) : 0); };
     A(this.armL, p.armL, aL + Math.sin(t * 1.7 + 1) * .03); A(this.armR, p.armR, aR + Math.sin(t * 1.9) * .03);
     if (!p.armL) this.armL.rotation.z = -.06; if (!p.armR) this.armR.rotation.z = .06;
@@ -198,6 +205,14 @@ export class Char {
       r.position.x += (flick - .5) * gl * .25;
     }
   }
+  // world position for the CENTRE of a held object of radius r: beside the fist on the thumb side, never inside the hand
+  grip(hand = 'R', r = .05, up = 0) {
+    this.root.updateMatrixWorld(true);
+    const h = hand === 'R' ? this.handR : this.handL, v = new THREE.Vector3((hand === 'R' ? -1 : 1) * (.09 + r), .04 + up, .02);
+    h.localToWorld(v); return [v.x, v.y, v.z];
+  }
+  // world position of a shoulder (for reaching a point at a given height)
+  shoulder(hand = 'R') { this.root.updateMatrixWorld(true); const v = new THREE.Vector3(); (hand === 'R' ? this.armR : this.armL).getWorldPosition(v); return [v.x, v.y, v.z]; }
   hold(prop, hand = 'R') { const h = hand === 'R' ? this.handR : this.handL; h.add(prop); return prop; }
   drop(prop) { prop.parent && prop.parent.remove(prop); }
 }
@@ -243,3 +258,7 @@ export function rel(obj, ch, dx = 0, dy = 0, dz = 0) {
   const v = new THREE.Vector3(); obj.getWorldPosition(v); const th = ch.root.rotation.y, c = Math.cos(th), s = Math.sin(th);
   return [v.x + dx * c + dz * s, v.y + dy, v.z - dx * s + dz * c];
 }
+
+// free fall from rest under gravity: height after t seconds, stopping on the floor/surface at yMin
+export const G = 9.81;
+export function fall(t, y0, yMin = 0) { const y = y0 - .5 * G * Math.max(0, t) * Math.max(0, t); return { y: Math.max(yMin, y), landed: y <= yMin, tLand: Math.sqrt(Math.max(0, 2 * (y0 - yMin) / G)) }; }

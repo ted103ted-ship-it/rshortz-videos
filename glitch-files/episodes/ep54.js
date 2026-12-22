@@ -1,7 +1,7 @@
 // GLITCH FILES · EP 54 — "In Sync"
 // A "everyone around me moved in perfect unison" story of the kind r/Glitch_in_the_Matrix is known for, retold in our own words; names, diner and details are ours.
 import * as THREE from 'three';
-import { Char, mat, smooth, lerp, seg, wp, cyl } from '../engine/lib.js';
+import { Char, mat, smooth, lerp, seg, wp, cyl, box, clamp } from '../engine/lib.js';
 import { buildDiner } from './ep4.js';
 
 const ep = {
@@ -20,7 +20,15 @@ const ep = {
     C.cook = new Char({ name: 'cook', skin: '#c89a78', hair: '#222', hairStyle: 'cap', cap: '#f2f2f2', top: '#f2f2f2', apron: '#d8d8d8', pants: '#2a2c33' });
     C.wait = new Char({ name: 'wait', skin: '#e0b090', hair: '#b8452a', hairStyle: 'bun', top: '#f0d8e0', apron: '#ffffff', pants: '#3a3040' });
     const P = E.props; P.mugs = {};
-    for (const k of ['wes', 'b1', 'b2', 'b3', 's1', 'old', 's3', 'cook']) { const m = new THREE.Group(); m.add(cyl(.065, .15, mat('#f4efe4', { rough: .4 }), 0, 0, 0, 14)); m.add(cyl(.06, .01, mat('#3a2418'), 0, .07, 0, 14)); m.rotation.order = 'YXZ'; E.scene.add(m); P.mugs[k] = m; }
+    P.coffee = {};
+    for (const k of ['wes', 'b1', 'b2', 'b3', 's1', 'old', 's3', 'cook']) {
+      // open-topped mug (wall + bottom) with a handle on the hand side; the coffee is a separate level disc so it stays flat when the mug tilts
+      const m = new THREE.Group(); const cm = mat('#f4efe4', { rough: .4 });
+      const wall = new THREE.Mesh(new THREE.CylinderGeometry(.065, .06, .15, 18, 1, true), new THREE.MeshStandardMaterial({ color: '#f4efe4', roughness: .4, side: THREE.DoubleSide })); wall.castShadow = true; m.add(wall);
+      m.add(cyl(.06, .012, cm, 0, -.069, 0, 18)); m.add(box(.02, .09, .025, cm, .078, 0, 0)); m.add(box(.03, .02, .025, cm, .068, .04, 0)); m.add(box(.03, .02, .025, cm, .068, -.04, 0));
+      m.rotation.order = 'YXZ'; E.scene.add(m); P.mugs[k] = m;
+      const c = new THREE.Mesh(new THREE.CircleGeometry(.058, 18), mat('#3a2010', { rough: .15 })); c.rotation.x = -Math.PI / 2; E.scene.add(c); P.coffee[k] = c;
+    }
     P.pot = new THREE.Group(); P.pot.add(cyl(.09, .2, new THREE.MeshStandardMaterial({ color: '#cfe8ff', transparent: true, opacity: .35, roughness: .05 }), 0, 0, 0, 16)); P.pot.add(cyl(.085, .11, mat('#3a1a0a'), 0, -.04, 0, 16)); P.pot.add(cyl(.05, .05, mat('#111'), 0, .12, 0, 12)); P.pot.rotation.order = 'YXZ'; E.scene.add(P.pot);
   },
 };
@@ -28,10 +36,10 @@ const ep = {
 // ---------- staging ----------
 // booth: table z 1.75; bench z 2.45 faces -z, bench z 1.05 faces +z. stools z -1.6 face the counter (-z).
 const SEATS = {
-  wes: { x: 0, z: 2.45, ry: Math.PI, sit: true, seatH: .52 },
-  b1: { x: -3, z: 1.05, ry: 0, sit: true, seatH: .52 },
-  b2: { x: -3, z: 2.45, ry: Math.PI, sit: true, seatH: .52 },
-  b3: { x: 3, z: 1.05, ry: 0, sit: true, seatH: .52 },
+  wes: { x: 0, z: 2.5, ry: Math.PI, sit: true, seatH: .59 },
+  b1: { x: -3, z: 1.0, ry: 0, sit: true, seatH: .59 },
+  b2: { x: -3, z: 2.5, ry: Math.PI, sit: true, seatH: .59 },
+  b3: { x: 3, z: 1.0, ry: 0, sit: true, seatH: .59 },
   s1: { x: -2.7, z: -1.6, ry: Math.PI, sit: true, seatH: .75 },
   old: { x: -.5, z: -1.6, ry: Math.PI, sit: true, seatH: .75 },
   s3: { x: .6, z: -1.6, ry: Math.PI, sit: true, seatH: .75 },
@@ -42,6 +50,9 @@ const WHO = Object.keys(SEATS);
 const WAIT_STRIDE = .37; // frozen mid-step
 // o.lift: mug raise 0..1 ; o.scratch: left hand to ear 0..1 ; o.hand: right hand up 0..1 ; o.only: who does it
 // o.sync: everyone shares Wes's head motion (false = each person idles on their own) ; o.wx: waitress x while walking
+// tabletop height under each person's mug: booth tables .98, counter 1.065
+const SURF = k => (k === 'wes' || k[0] === 'b') ? .98 : 1.065;
+const MUG_H = .075; // half height
 const room = (S, o = {}) => {
   WHO.forEach((k, i) => {
     const on = !o.only || o.only.includes(k);
@@ -52,16 +63,33 @@ const room = (S, o = {}) => {
     const hh = o.head && o.head[k] || [0, 0];
     const walking = k === 'wait' && o.wx != null;
     const base = { ...SEATS[k], ...(walking ? { x: o.wx } : {}), walk: k === 'wait' ? (walking ? S.t : WAIT_STRIDE) : null };
-    S.c[k].pose({ ...base, t: S.t,
+    const C = S.c[k];
+    const P = { ...base, t: S.t,
       expr: (o.expr && o.expr[k]) || (extra && o.blank ? 'blank' : 'neutral'), noBlink: (extra && !!o.blank) || (k === 'wes' && !!o.wesStare),
-      armR: H > 0 ? [lerp(k === 'wait' ? -.45 : -1.0, -2.9, H), lerp(-.1, .2, H)] : k === 'wait' ? [lerp(-.45, -1.6, L), -.05] : [lerp(-1.0, -1.85, L), -.1],
-      armL: walking ? [Math.sin(S.t * 7.5) * .35, .1] : [lerp(k === 'wait' || k === 'cook' ? -.15 : -1.0, -2.3, Sc), lerp(.1, -.35, Sc)],
-      head: [Sc * -.25 + idle[0] + hh[0], .05 - L * .3 + idle[1] + hh[1]],
-      ...(o.pose && o.pose[k] || {}) });
-    S.c[k].root.updateMatrixWorld(true);
-    const h = wp(S.c[k].handR), tilt = .55 * smooth(seg(L, .75, 1));
-    if (k === 'wait') { const pt = S.p.pot; pt.position.set(h[0], h[1] - .06, h[2]); pt.rotation.set(tilt, SEATS.wait.ry, 0); pt.visible = H === 0; }
-    else { const m = S.p.mugs[k]; m.position.set(h[0], h[1] + .03, h[2]); m.rotation.set(tilt, SEATS[k].ry, 0); m.visible = H === 0; }
+      armL: walking ? [Math.sin(S.t * 7.5) * .35, .1] : (Sc > 0 ? [lerp(-.3, -2.5, Sc), lerp(-.06, -.55, Sc)] : (k === 'wait' || k === 'cook' ? [-.15, -.06] : [-.35, -.06])),
+      head: [Sc * .3 + idle[0] + hh[0], .05 - L * .15 + idle[1] + hh[1]],
+      ...(o.pose && o.pose[k] || {}) };
+    // reach: the right hand rests at mug-handle height on the table and lifts the mug to shoulder height
+    C.pose({ ...P, armR: [-1, -.1] });
+    const sy = C.shoulder('R')[1];
+    const rest = Math.acos(clamp((sy - (SURF(k) + MUG_H - .04)) / .64, -1, 1));
+    let armR;
+    if (k === 'wait') armR = H > 0 ? [lerp(-.45, -2.9, H), lerp(-.1, .2, H)] : [-.45, -.05];
+    else armR = H > 0 ? [lerp(-rest, -2.9, H), lerp(-.1, .25, H)] : [-lerp(rest, Math.PI / 2, L), -.1];
+    C.pose({ ...P, armR });
+    if (k === 'wait') { const pt = S.p.pot, g = C.grip('R', .09, -.04); pt.position.set(g[0], g[1] - .06, g[2]); pt.rotation.set(0, SEATS.wait.ry, 0); pt.visible = true; return; }
+    const m = S.p.mugs[k], cf = S.p.coffee[k];
+    if (H > 0) {
+      // the raised hand lets go: the mug stays where it was set down
+      if (!m.userData.rest) { C.pose({ ...P, armR: [-rest, -.1] }); const g0 = C.grip('R', .065); m.userData.rest = [g0[0], SURF(k) + MUG_H, g0[2]]; C.pose({ ...P, armR }); }
+      const r = m.userData.rest; m.position.set(r[0], r[1], r[2]); m.rotation.set(0, SEATS[k].ry, 0);
+    } else {
+      const g = C.grip('R', .065); const tilt = .22 * smooth(seg(L, .8, 1));
+      m.position.set(g[0], Math.max(SURF(k) + MUG_H, g[1]), g[2]); m.rotation.set(tilt, SEATS[k].ry, 0);
+      if (L === 0) m.userData.rest = [g[0], SURF(k) + MUG_H, g[2]];
+    }
+    m.visible = true; cf.visible = true;
+    cf.position.set(m.position.x, m.position.y + .045, m.position.z);
   });
 };
 const head = k => S => wp(S.c[k].head, 0, .05, 0);

@@ -1,7 +1,7 @@
 // GLITCH FILES · EP 56 — "Falling Up"
 // A "gravity let go of everything around me" story of the kind r/Glitch_in_the_Matrix is known for, retold in our own words; names, place and details are ours.
 import * as THREE from 'three';
-import { Char, box, cyl, mat, smooth, lerp, seg, wp } from '../engine/lib.js';
+import { Char, box, cyl, mat, smooth, lerp, seg, wp, fall } from '../engine/lib.js';
 import { buildLaundromat } from './ep11.js';
 
 const ep = {
@@ -40,7 +40,10 @@ const ep = {
 // ---------- staging ----------
 const DANA = { x: -.7, z: -2.05, ry: 0 };
 const HAL = { x: .6, z: -.35, ry: Math.PI };
-const COIN = { x: -1.35, z: -2.45 };
+// the quarter leaves her outstretched left hand; COIN holds that spot (computed from her pose on first use)
+const DROP = { armL: [-.35, -.85] };
+const COIN = { x: -1.5, z: -2.1, y: .95, set: false };
+const coinSpot = S => { if (!COIN.set) { const C = S.c.dana, v = C.root.visible; C.pose({ ...DANA, t: 0, ...DROP }); const g = C.grip('L', .045, -.05); Object.assign(COIN, { x: g[0], y: g[1], z: g[2], set: true }); C.root.visible = v; } return COIN; };
 // o: coin (height, null = hidden), lift 0..1 (how far the loose things have risen), ceil (show the ceiling), twitch
 const laund = (S, o = {}) => {
   const ud = S.set.userData, t = S.t, lift = o.lift || 0;
@@ -59,14 +62,27 @@ const laund = (S, o = {}) => {
     l.position.set(-.9 + Math.cos(a) * r + Math.sin(t * .8 + k) * .04 * h, .02 + h, -2.3 + Math.sin(a) * r * .7); l.rotation.set(t * .3 * h + k, k, t * .2 * h); });
   ud.ceil.visible = !!o.ceil; ud.ceilLight.intensity = o.ceil ? 1.2 : 0;
   ud.sleeve.rotation.y = o.twitch ? Math.max(0, Math.sin(t * 2.3)) * .35 + Math.sin(t * 17) * .02 : 0;
-  const c = S.p.coin; c.visible = o.coin != null;
+  coinSpot(S); const c = S.p.coin; c.visible = o.coin != null;
   if (o.coin != null) { const hov = o.coin < .2 ? Math.sin(t * 3) * .004 : 0; c.position.set(COIN.x, o.coin + hov, COIN.z); c.rotation.set(o.coinTilt ?? .15, t * .6, 0); }
   const sh = S.p.shirt; sh.position.set(HAL.x - .05, .97, -1.0); sh.rotation.y = Math.sin(t * 1.4) * .1;
 };
 const dana = (S, o = {}) => S.c.dana.pose({ ...DANA, t: S.t, head: [0, .15], expr: 'neutral', ...o });
 const hal = (S, o = {}) => { const f = o.fold ? Math.sin(S.t * 2.6) : 0;
   S.c.hal.pose({ ...HAL, t: S.t, head: [0, .5], expr: 'neutral', armR: [-.95 + f * .15, -.2], armL: [-.95 - f * .15, .2], ...o }); };
-const grab = (S, y, o = {}) => dana(S, { y, lean: .35, armR: [-1.15, -.05], armL: [-1.15, .05], expr: 'scared', ...o });
+// holding the table edge while being pulled up: the body floats exactly as high as straight, taut arms allow
+const EDGE = { z: -1.63, y: .955 + .07 }; // back edge of the folding table, hand centre resting on the top
+const grab = (S, reach = 1, o = {}) => {
+  const C = S.c.dana, lean = o.lean ?? .2;
+  dana(S, { lean, expr: 'scared', ...o, y: 0 });
+  const s0 = C.shoulder('R'), dz = EDGE.z - s0[2];
+  const yT = EDGE.y + Math.sqrt(Math.max(0, .64 * .64 - dz * dz)) - s0[1];
+  const y = yT + Math.sin(S.t * 2.2) * .008;
+  dana(S, { lean, expr: 'scared', ...o, y });
+  const s1 = C.shoulder('R');
+  const th = -Math.atan2(EDGE.z - s1[2], s1[1] - EDGE.y) - lean;
+  const a = lerp(-.4, th, reach);
+  dana(S, { lean, expr: 'scared', ...o, y, armR: [a, -.05], armL: [a, .05] });
+};
 const head = ch => S => wp(S.c[ch].head, 0, .25, 0);
 const WIDE = { p: [-3.4, 2.3, 1.9], p2: [-3.0, 2.15, 1.5], l: [0, 1.2, -1.3], fov: 52, ap: .0015 };
 const DFACE = { p: [-1.5, 2.1, .4], p2: [-1.42, 2.05, .15], l: head('dana'), fov: 40, ap: .004 };
@@ -78,13 +94,13 @@ ep.beats = [
     shots: [
       { set: 'laund', w: 1.2, amb: 'shop', act: (S) => { laund(S); dana(S, { head: [-.2, .2] }); hal(S, { fold: true }); }, cam: WIDE, fx: { fadeIn: .5 } },
       { set: 'laund', w: .8, act: (S) => { laund(S); dana(S, { head: [-.5, .45], ry: -.4, armL: [-.5, .1] }); hal(S, { fold: true }); }, cam: DFACE },
-      { set: 'laund', w: 1.2, act: (S, u) => { const k = seg(u, .15, .5); laund(S, { coin: k < 1 ? lerp(.95, .06, k * k) : .06, coinTilt: k < 1 ? k * 6 : .15 }); dana(S, { head: [-.5, .5], ry: -.4 }); hal(S, { fold: true }); },
-        cam: { p: [-1.9, .45, -1.6], p2: [-1.8, .35, -1.75], l: coinCam, fov: 40, ap: .006 }, sfx: [[.48, 'drone', .4]] },
+      { set: 'laund', w: 1.2, act: (S, u) => { const td = S.lt - .3 * S.dur, y0 = coinSpot(S).y, f = fall(td, y0, .06); laund(S, { coin: td < 0 ? y0 : f.y, coinTilt: td < 0 ? 0 : Math.min(1, td / f.tLand) * 6 }); dana(S, { head: [-.6, .5], ...DROP, armL: td < 0 ? DROP.armL : [-.35, -.6] }); hal(S, { fold: true }); },
+        cam: { p: [-2.4, .7, -1.2], p2: [-2.35, .5, -1.3], l: coinCam, fov: 44, ap: .005 }, sfx: [[.48, 'drone', .4]] },
     ] },
   { spk: 'dana', text: 'It just hung there, an inch off the tile. Then it started to fall again. Up. Slowly, like something on the ceiling was reeling it in.', hold: .5,
     shots: [
       { set: 'laund', w: 1, act: (S) => { laund(S, { coin: .06 }); dana(S, { head: [-.5, .55], ry: -.4, expr: 'worried' }); hal(S, { fold: true }); },
-        cam: { p: [-1.55, .18, -2.05], p2: [-1.5, .15, -2.15], l: [COIN.x, .07, COIN.z], fov: 38, ap: .01 } },
+        cam: { p: [-1.95, .18, -1.55], p2: [-1.9, .15, -1.65], l: S => [coinSpot(S).x, .07, COIN.z], fov: 38, ap: .01 } },
       { set: 'laund', w: 1.3, act: (S, u) => { laund(S, { coin: .06 + smooth(seg(u, .1, 1)) * 1.7 }); dana(S, { head: [-.5, lerp(.5, -.3, smooth(seg(u, .2, 1)))], ry: -.4, expr: 'shocked' }); hal(S, { fold: true }); },
         cam: { p: [-1.95, .6, -1.75], p2: [-1.95, 1.5, -1.7], l: coinCam, fov: 40, ap: .006 }, fx: { hum: .5 }, sfx: [[.1, 'riser', .35]] },
       { set: 'laund', w: 1, act: (S, u) => { laund(S, { coin: 1.76 + smooth(u) * 1.6 }); dana(S, { head: [-.4, -.55], ry: -.4, expr: 'shocked', noBlink: true }); hal(S, { fold: true }); },
@@ -110,22 +126,22 @@ ep.beats = [
     shots: [
       { set: 'laund', w: 1.1, act: (S, u) => { laund(S, { lift: .95 }); dana(S, { y: smooth(seg(u, .15, .7)) * .18, expr: 'shocked', armR: [-.4, -.3], armL: [-.4, .3] }); hal(S, { fold: true }); },
         cam: { p: [-.6, .14, .3], p2: [-.62, .14, .1], l: [-.7, .2, -2.05], fov: 30, ap: .004 }, fx: { hum: .7 }, sfx: [[.3, 'whoosh', .3]] },
-      { set: 'laund', w: 1.1, act: (S, u) => { laund(S, { lift: 1 }); grab(S, lerp(.12, .3, smooth(seg(u, .2, 1))), { lean: lerp(.05, .4, smooth(seg(u, 0, .3))) }); hal(S, { fold: true }); },
-        cam: { p: [-2.9, 1.6, -1.2], p2: [-2.75, 1.55, -1.35], l: [-.6, 1.7, -1.8], fov: 54, ap: .003 }, sfx: [[.15, 'hit', .5]] },
-      { set: 'laund', w: .9, act: (S) => { laund(S, { lift: 1 }); grab(S, .3, { head: [0, -.1], noBlink: true }); hal(S, { fold: true }); }, cam: DFACE },
+      { set: 'laund', w: 1.1, act: (S, u) => { laund(S, { lift: 1 }); grab(S, smooth(seg(u, 0, .35)), { lean: lerp(.05, .2, smooth(seg(u, 0, .3))) }); hal(S, { fold: true }); },
+        cam: { p: [-2.7, 1.45, -.5], p2: [-2.55, 1.45, -.65], l: [-.7, 1.35, -1.8], fov: 54, ap: .002 }, sfx: [[.15, 'hit', .5]] },
+      { set: 'laund', w: .9, act: (S) => { laund(S, { lift: 1 }); grab(S, 1, { head: [0, -.1], noBlink: true }); hal(S, { fold: true }); }, cam: DFACE },
     ] },
   { spk: 'hal', text: "Don't let go, miss. The last fella who let go is still up there.", hold: .6,
     shots: [
-      { set: 'laund', w: 1, act: (S, u) => { laund(S, { lift: 1 }); grab(S, .3); hal(S, { head: [0, lerp(.5, .05, smooth(seg(u, 0, .3)))], expr: 'neutral' }); }, cam: HFACE },
-      { set: 'laund', w: .7, act: (S) => { laund(S, { lift: 1 }); grab(S, .32, { head: [0, -.1] }); hal(S, { head: [0, .05] }); }, cam: DFACE },
+      { set: 'laund', w: 1, act: (S, u) => { laund(S, { lift: 1 }); grab(S, 1); hal(S, { head: [0, lerp(.5, .05, smooth(seg(u, 0, .3)))], expr: 'neutral' }); }, cam: HFACE },
+      { set: 'laund', w: .7, act: (S) => { laund(S, { lift: 1 }); grab(S, 1, { head: [0, -.1] }); hal(S, { head: [0, .05] }); }, cam: DFACE },
     ] },
   { spk: 'dana', text: 'I looked up. Right above us, lying on the ceiling, were a pair of work boots and a jacket. And the jacket was moving.', hold: 1.4, tail: .6,
     shots: [
-      { set: 'laund', w: 1, act: (S, u) => { laund(S, { lift: 1, ceil: true }); grab(S, .32, { head: [0, lerp(-.1, -.7, smooth(seg(u, .1, .6)))] }); hal(S, { head: [0, .05] }); },
+      { set: 'laund', w: 1, act: (S, u) => { laund(S, { lift: 1, ceil: true }); grab(S, 1, { head: [0, lerp(-.1, -.7, smooth(seg(u, .1, .6)))] }); hal(S, { head: [0, .05] }); },
         cam: { p: [-1.6, 1.3, -.3], p2: [-1.55, 1.25, -.4], l: head('dana'), fov: 46, ap: .003 } },
-      { set: 'laund', w: 1.3, act: (S) => { laund(S, { lift: 1, ceil: true, twitch: true }); grab(S, .32, { head: [0, -.7] }); hal(S, { head: [0, .05] }); },
+      { set: 'laund', w: 1.3, act: (S) => { laund(S, { lift: 1, ceil: true, twitch: true }); grab(S, 1, { head: [0, -.7] }); hal(S, { head: [0, .05] }); },
         cam: { p: [-.2, 1.7, .2], p2: [-.3, 1.8, .05], l: [-1.25, 3.3, -1.4], fov: 46, ap: .002 }, fx: { hum: 1.1 }, sfx: [[.4, 'creak', .6], [.45, 'drone', .6]] },
-      { set: 'laund', w: 1.1, act: (S) => { laund(S, { lift: 1, ceil: true, twitch: true }); grab(S, .34, { head: [0, -.7], expr: 'shocked', noBlink: true }); hal(S, { head: [0, .05] }); },
+      { set: 'laund', w: 1.1, act: (S) => { laund(S, { lift: 1, ceil: true, twitch: true }); grab(S, 1, { head: [0, -.7], expr: 'shocked', noBlink: true }); hal(S, { head: [0, .05] }); },
         cam: { ...WIDE, p: [-3.3, 1.2, 1.1], p2: [-3.1, 1.1, .9], l: [-.8, 2.6, -1.1] }, fx: { glitch: [[.5, .35, 1.0]] }, sfx: [[.5, 'sting', .7]] },
     ] },
 ];
