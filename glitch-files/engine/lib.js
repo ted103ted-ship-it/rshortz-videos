@@ -237,7 +237,7 @@ export class Char {
     this.root.updateMatrixWorld(true);
     const v = this.chest.worldToLocal(new THREE.Vector3(...target));
     const r = o.r ?? .05, pt = o.point || [(hand === 'R' ? -1 : 1) * (.09 + r), -.3 + (o.up ?? 0), .06];
-    const key = hand + [v.x, v.y, v.z, ...pt].map(n => n.toFixed(3)).join(',');
+    const key = hand + [v.x, v.y, v.z, ...pt, o.level || 0, ...(o.start || [])].map(n => n.toFixed(3)).join(',');
     this._ik = this._ik || new Map(); if (this._ik.has(key)) return this._ik.get(key);
     const hs = this.hs, hy = this.head.position.y + .02 + hs / 2, side = hand === 'R' ? 1 : -1;
     // clearance of a point from a box (centre c, half sizes h); negative inside
@@ -257,12 +257,16 @@ export class Char {
       }
       // elbows bend forward only, and only so far
       if (a[3] > .05) c += 10 * a[3] ** 2; if (a[3] < -2.6) c += 10 * (a[3] + 2.6) ** 2;
+      // o.level: keep the fist's knuckle axis horizontal (how a hand holds a mug upright)
+      if (o.level) { const p0 = this.armPoint(hand, a, [0, -.3, 0]), p1 = this.armPoint(hand, a, [1, -.3, 0]); c += o.level * (p1[1] - p0[1]) ** 2; }
+      // o.start: continue from a previous pose (smooth paths: no jumping between solutions)
+      if (o.start) for (let i = 0; i < 4; i++) c += (o.cont ?? .02) * (a[i] - o.start[i]) ** 2;
       return c;
     };
     let best = null, bc = 1e9;
     const starts = [[-.4, .1 * side, 0, -1.4], [-1.2, .3 * side, .4 * side, -1.8], [-2.4, .6 * side, 0, -1.2], [-.8, -.2 * side, -.6 * side, -2.2], [-1.6, .9 * side, 1.2 * side, -2.0], [-.2, .2 * side, .3 * side, -.4]];
-    for (const st of starts) {
-      let a = st.slice(), c = cost(a), step = .4;
+    for (const st of (o.start ? [o.start] : starts)) {
+      let a = st.slice(), c = cost(a), step = o.start ? .08 : .4;
       while (step > .002) {
         let moved = false;
         for (let i = 0; i < 4; i++) for (const d of [1, -1]) { const b = a.slice(); b[i] += d * step; const cb = cost(b); if (cb < c) { a = b; c = cb; moved = true; } }
