@@ -153,7 +153,6 @@ const aimAt = (S, P) => {
   let best = [0, 0], be = 1e9;
   for (let y = YAW[0]; y <= YAW[1] + 1e-6; y += .05) for (let p = PIT[0]; p <= PIT[1] + 1e-6; p += .05) { const e = err(y, p); if (e < be) { be = e; best = [y, p]; } }
   for (let st = .025; st > .002; st /= 2) for (const [dy, dp] of [[st, 0], [-st, 0], [0, st], [0, -st]]) { const e = err(best[0] + dy, best[1] + dp); if (e < be) { be = e; best = [best[0] + dy, best[1] + dp]; } }
-  console.log('ep68 aimAt', P.join(','), '->', best.map(v => v.toFixed(3)).join(','), 'err', be.toFixed(3));
   return best;
 };
 // where the beam-world armchair (and he) sits: k = 0 at the real spot, 1..3 closer after each flicker
@@ -205,8 +204,9 @@ const NORAF = { p: [-.55, 1.62, -.85], p2: [-.5, 1.62, -.78], l: S => headOf(S, 
 const SOFAC = { p: [.1, 1.4, .3], p2: [.05, 1.38, .22], l: [.9, .6, -1.95], fov: 40, ap: .003, focus: 2.3 };
 const WALLC = { p: [-.6, 1.6, .5], p2: [-.5, 1.58, .4], l: [.8, 1.4, -2.3], fov: 44, ap: .002, focus: 3.2 };
 const CHAIRC = { p: [.4, 1.72, 1.2], p2: [.36, 1.7, 1.12], l: [-.8, 1.0, -1.35], fov: 38, ap: .003, focus: 2.9 };
-const CLOSEC = { p: [-.75, 1.75, 2.05], p2: [-.7, 1.73, 1.98], l: [-.45, 1.0, -.05], fov: 42, ap: .003, focus: 2.1 };
-const HIMF = { p: [-.35, 1.35, .15], p2: [-.38, 1.34, .08], l: S => headOf(S, 'him', -.12), fov: 30, ap: .004 };
+const CLOSEC = { p: [-.95, 1.85, 2.2], p2: [-.9, 1.83, 2.14], l: [-.45, 1.2, -.05], fov: 48, ap: .003, focus: 2.3 };
+const HIMF = { p: [-.3, 1.45, .35], p2: [-.33, 1.44, .28], l: S => headOf(S, 'him', -.3), fov: 56, ap: .004 };
+const NORAF2 = { p: [1.05, 1.65, -.6], p2: [1.0, 1.64, -.52], l: S => headOf(S, 'nora', -.12), fov: 34, ap: .003 };
 const STAIRC = { p: [.2, 1.75, -.55], p2: [.28, 1.74, -.48], l: S => headOf(S, 'priya', -.15), fov: 36, ap: .003 };
 
 // aim targets (yaw, pitch) — computed from world points on first use
@@ -250,7 +250,7 @@ ep.beats = [
           room(S); const ax = nora(S, at(S, CHAIRP(k)), { expr: 'scared', stare: true }); beam(S, ax, { him: true, on: off ? 0 : fade, closer: k });
         }, cam: BEHIND, fx: { hum: .5, glitch: [[.18, .03, .5], [.45, .03, .6], [.72, .03, .7]] }, sfx: [[.18, 'sting', .35], [.45, 'sting', .4], [.72, 'sting', .5]] },
       { set: 'house', w: 1.2, act: (S, u) => { room(S); const ax = nora(S, at(S, CHAIRP(3)), { expr: 'scared', stare: true }); beam(S, ax, { him: true, on: (u > .5 && u < .53) ? 0 : .6, closer: 3, himHead: [0, .05 * smooth(u)] }); }, cam: CLOSEC, fx: { hum: .6, glitch: [[.5, .04, .6]] } },
-      { set: 'house', w: 1.4, act: (S) => { room(S); const ax = nora(S, at(S, CHAIRP(3)), { expr: 'scared', stare: true }); beam(S, ax, { him: true, on: .55, closer: 3 }); }, cam: NORAF, fx: { hum: .6 } },
+      { set: 'house', w: 1.4, act: (S) => { room(S); const ax = nora(S, at(S, CHAIRP(3)), { expr: 'scared', stare: true }); beam(S, ax, { him: true, on: .55, closer: 3 }); }, cam: NORAF2, fx: { hum: .6 } },
     ] },
 ];
 ep.end = { top: 'YOU DECIDE', l1: 'A) KEEP THE LIGHT ON HIM', l2: '...OR', l3: 'B) TURN IT OFF', cta: 'Comment A or B ↓', dur: 4.5 };
