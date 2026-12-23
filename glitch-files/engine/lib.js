@@ -131,15 +131,20 @@ export class Char {
     this.armL = new THREE.Group(); this.armR = new THREE.Group();
     [[this.armL, -.37], [this.armR, .37]].forEach(([A, x]) => {
       A.position.set(x, .62, 0); this.chest.add(A);
-      A.add(box(.19, .56, .22, mat(o.sleeve || o.top || '#3b4fa0'), 0, -.26, 0));
-      A.add(box(.17, .14, .19, skinM, 0, -.6, 0));
+      // upper arm + forearm (elbow at -.3) so a hand can reach the ear or the mouth without the arm passing through the head
+      A.add(box(.19, .32, .22, mat(o.sleeve || o.top || '#3b4fa0'), 0, -.14, 0));
+      const fore = new THREE.Group(); fore.position.y = -.3; A.add(fore); A.userData.fore = fore;
+      fore.add(box(.18, .26, .21, mat(o.sleeve || o.top || '#3b4fa0'), 0, -.12, 0));
+      fore.add(box(.17, .14, .19, skinM, 0, -.3, 0));
     });
     if (o.castL) { this.castL = box(.24, .5, .27, mat('#f2f0ea'), 0, -.36, 0); this.armL.add(this.castL); }
-    this.handR = new THREE.Group(); this.handR.position.set(0, -.64, .04); this.armR.add(this.handR);
-    this.handL = new THREE.Group(); this.handL.position.set(0, -.64, .04); this.armL.add(this.handL);
+    this.handR = new THREE.Group(); this.handR.position.set(0, -.34, .04); this.armR.userData.fore.add(this.handR);
+    this.handL = new THREE.Group(); this.handL.position.set(0, -.34, .04); this.armL.userData.fore.add(this.handL);
     // head
     this.head = new THREE.Group(); this.head.position.y = .7; this.chest.add(this.head);
-    const hs = .52;
+    const hs = this.hs = .52 * (o.headScale ?? 1);
+    // neck: joins the head to the torso so a smaller head never looks like it floats
+    if (o.neck) { this.neck = box(.17, .14, .17, skinM, 0, .68, 0); this.chest.add(this.neck); this.head.position.y = .74; }
     this.headBox = box(hs, hs, hs, skinM, 0, hs / 2 + .02, 0); this.head.add(this.headBox);
     this.faceMat = new THREE.MeshStandardMaterial({ map: faceTex(skin, 'neutral', false, this.faceOpts()), roughness: .85 });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(hs, hs), this.faceMat); face.position.set(0, hs / 2 + .02, hs / 2 + .002); this.head.add(face);
@@ -185,7 +190,7 @@ export class Char {
     if (p.sit) { this.hips.position.y = (p.seatH ?? .5) + .15; lL = lR = -Math.PI / 2; kL = kR = Math.PI / 2; }
     this.legL.rotation.set(lL, 0, 0); this.legR.rotation.set(lR, 0, 0);
     this.legL.userData.shin.rotation.set(kL, 0, 0); this.legR.userData.shin.rotation.set(kR, 0, 0);
-    const A = (g, v, base) => { g.rotation.set(v ? v[0] : base, v && v[2] ? v[2] : 0, v ? (v[1] ?? 0) : 0); };
+    const A = (g, v, base) => { g.rotation.set(v ? v[0] : base, v && v[2] ? v[2] : 0, v ? (v[1] ?? 0) : 0); g.userData.fore.rotation.set(v && v[3] ? v[3] : 0, 0, 0); };
     A(this.armL, p.armL, aL + Math.sin(t * 1.7 + 1) * .03); A(this.armR, p.armR, aR + Math.sin(t * 1.9) * .03);
     if (!p.armL) this.armL.rotation.z = -.06; if (!p.armR) this.armR.rotation.z = .06;
     this.chest.rotation.set((p.lean ?? 0) + breath, p.twist ?? 0, 0);
@@ -213,6 +218,60 @@ export class Char {
   }
   // world position of a shoulder (for reaching a point at a given height)
   shoulder(hand = 'R') { this.root.updateMatrixWorld(true); const v = new THREE.Vector3(); (hand === 'R' ? this.armR : this.armL).getWorldPosition(v); return [v.x, v.y, v.z]; }
+  // ---- arm IK (chest space) ----
+  // a point given in FOREARM space, for arm angles a = [rx, rz, ry, elbow] (same order as pose armL/armR)
+  armPoint(hand, a, p) {
+    const sx = hand === 'R' ? .37 : -.37, [rx, rz, ry, e] = a;
+    let x = p[0], y = p[1], z = p[2];
+    // forearm bend about x
+    let c = Math.cos(e), s = Math.sin(e); [y, z] = [y * c - z * s, y * s + z * c]; y -= .3;
+    // arm rotation, three.js XYZ order: v' = Rx * Ry * Rz * v
+    c = Math.cos(rz); s = Math.sin(rz); [x, y] = [x * c - y * s, x * s + y * c];
+    c = Math.cos(ry); s = Math.sin(ry); [x, z] = [x * c + z * s, -x * s + z * c];
+    c = Math.cos(rx); s = Math.sin(rx); [y, z] = [y * c - z * s, y * s + z * c];
+    return [x + sx, y + .62, z];
+  }
+  // arm angles that bring a forearm-space point (default: the grip point for a held object of radius r) to a WORLD target,
+  // keeping the upper arm, forearm and hand clear of the head and the torso. Call after pose() (without that arm).
+  solveArm(hand, target, o = {}) {
+    this.root.updateMatrixWorld(true);
+    const v = this.chest.worldToLocal(new THREE.Vector3(...target));
+    const r = o.r ?? .05, pt = o.point || [(hand === 'R' ? -1 : 1) * (.09 + r), -.3 + (o.up ?? 0), .06];
+    const key = hand + [v.x, v.y, v.z, ...pt].map(n => n.toFixed(3)).join(',');
+    this._ik = this._ik || new Map(); if (this._ik.has(key)) return this._ik.get(key);
+    const hs = this.hs, hy = this.head.position.y + .02 + hs / 2, side = hand === 'R' ? 1 : -1;
+    // clearance of a point from a box (centre c, half sizes h); negative inside
+    const clr = (q, cx, cy, cz, h0, h1, h2) => Math.max(Math.abs(q[0] - cx) - h0, Math.abs(q[1] - cy) - h1, Math.abs(q[2] - cz) - h2);
+    const samples = [[0, 0, 0, .1], [0, -.15, 0, .1], [0, -.3, 0, .09]], fsamp = [[0, -.06, 0], [0, -.16, 0], [0, -.26, 0], [0, -.34, .04]];
+    const cost = a => {
+      const q = this.armPoint(hand, a, pt); let c = (q[0] - v.x) ** 2 + (q[1] - v.y) ** 2 + (q[2] - v.z) ** 2;
+      const pts = [];
+      // upper arm points (forearm-space trick: elbow at y=0 in forearm space is the elbow; shoulder handled separately)
+      for (const f of fsamp) pts.push([this.armPoint(hand, a, f), .1]);
+      const elbow = this.armPoint(hand, a, [0, 0, 0]); pts.push([elbow, .1]);
+      const mid = [(elbow[0] + side * .37) / 2, (elbow[1] + .62) / 2, elbow[2] / 2]; pts.push([mid, .1]);
+      for (const [q2, m] of pts) {
+        const dh = clr(q2, 0, hy, 0, hs / 2, hs / 2, hs / 2) - m; if (dh < 0) c += 40 * dh * dh;
+        const dt = clr(q2, 0, .34, 0, .28, .34, .16) - m + .005; if (dt < 0) c += 40 * dt * dt;
+        if (this.neck) { const dn = clr(q2, 0, .68, 0, .085, .07, .085) - m; if (dn < 0) c += 40 * dn * dn; }
+      }
+      // elbows bend forward only, and only so far
+      if (a[3] > .05) c += 10 * a[3] ** 2; if (a[3] < -2.6) c += 10 * (a[3] + 2.6) ** 2;
+      return c;
+    };
+    let best = null, bc = 1e9;
+    const starts = [[-.4, .1 * side, 0, -1.4], [-1.2, .3 * side, .4 * side, -1.8], [-2.4, .6 * side, 0, -1.2], [-.8, -.2 * side, -.6 * side, -2.2], [-1.6, .9 * side, 1.2 * side, -2.0], [-.2, .2 * side, .3 * side, -.4]];
+    for (const st of starts) {
+      let a = st.slice(), c = cost(a), step = .4;
+      while (step > .002) {
+        let moved = false;
+        for (let i = 0; i < 4; i++) for (const d of [1, -1]) { const b = a.slice(); b[i] += d * step; const cb = cost(b); if (cb < c) { a = b; c = cb; moved = true; } }
+        if (!moved) step *= .5;
+      }
+      if (c < bc) { bc = c; best = a; }
+    }
+    best.err = Math.sqrt(bc); this._ik.set(key, best); return best;
+  }
   hold(prop, hand = 'R') { const h = hand === 'R' ? this.handR : this.handL; h.add(prop); return prop; }
   drop(prop) { prop.parent && prop.parent.remove(prop); }
 }
@@ -225,6 +284,20 @@ export function phone(drawScreen, w = 360, h = 720) {
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(.078, .158), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1.3, roughness: .4 }));
   scr.position.z = .0065; g.add(scr);
   g.userData.tex = tex; g.userData.screen = scr;
+  return g;
+}
+// an upright mug: open walls (seen inside), a bottom, a handle and a LEVEL liquid disc. Origin at the bottom centre.
+// Keep it upright (rotate it only about y) so the liquid stays level; ud.setFill(0..1) moves the liquid surface.
+export function mug(color = '#e9e4da', liquid = '#3b2416', r = .045, h = .1) {
+  const g = new THREE.Group(), ud = g.userData; ud.r = r; ud.h = h;
+  const m = new THREE.MeshStandardMaterial({ color, roughness: .35, side: THREE.DoubleSide });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, h, 24, 1, true), m); wall.position.y = h / 2; wall.castShadow = true; g.add(wall);
+  const base = new THREE.Mesh(new THREE.CircleGeometry(r * .92, 24), m); base.rotation.x = -Math.PI / 2; base.position.y = .006; g.add(base);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(h * .26, .008, 8, 16, Math.PI), m); handle.rotation.z = -Math.PI / 2; handle.position.set(r + .002, h * .52, 0); g.add(handle);
+  ud.liquid = new THREE.Mesh(new THREE.CircleGeometry(r * .93, 24), new THREE.MeshStandardMaterial({ color: liquid, roughness: .15 }));
+  ud.liquid.rotation.x = -Math.PI / 2; g.add(ud.liquid);
+  ud.setFill = f => { ud.liquid.visible = f > .02; ud.liquid.position.y = .008 + (h - .022) * clamp(f); const k = .92 + .08 * clamp(f); ud.liquid.scale.setScalar(k); };
+  ud.setFill(.85);
   return g;
 }
 export function lightbulb() {
