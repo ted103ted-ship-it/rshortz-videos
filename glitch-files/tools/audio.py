@@ -91,6 +91,17 @@ def sfx(name, dur=None):
         t = tt(2.5); f0 = np.array([440, 466.2, 622.3, 659.3])
         s = sum(np.sin(2 * np.pi * f * (1 + .004 * np.sin(5 * t + i)) * t) for i, f in enumerate(f0))
         return lp(s, 3500) * env(len(t), .05, 2.3, 2.5) * .28
+    if name == 'thunder':  # a distant rolling thunderclap
+        d = 3.2; x = lp(brown(d), 180) * 2.2 + lp(noise(d), 500) * .4
+        e = env(int(d * SR), .04, 2.9, 2.2) * (1 + .6 * np.sin(2 * np.pi * 1.3 * tt(d)) ** 2)
+        return np.clip(x * e, -1, 1) * .7
+    if name == 'scrape':  # a wooden chair leg dragged on floorboards
+        d = .7; t = tt(d); f = 140 + 60 * np.sin(2 * np.pi * 9 * t)
+        x = bp(noise(d), 300, 1800) * (.6 + .4 * np.sin(2 * np.pi * f * t)) + np.sin(2 * np.pi * f * t) * .15
+        return x * env(int(d * SR), .05, .55, 2) * .7
+    if name == 'tap':  # a wooden chess piece set down on a board
+        d = .18; t = tt(d); x = np.sin(2 * np.pi * 1300 * t) * .5 + bp(noise(d), 1500, 5000) * .6
+        return x * env(int(d * SR), .001, .12, 14) * .7
     if name == 'crackle':
         d = 1.6; x = bp(noise(d), 400, 3500) * (rs.random(int(d * SR)) < .02) * 4 + bp(noise(d), 300, 3000) * .2
         return np.clip(x, -1, 1) * env(int(d * SR), .02, 1.4, 1.5) * .5
@@ -155,6 +166,14 @@ def amb(name, d):
         return r * .55 + clack * .5
     if name == 'station':
         return lp(brown(d), 300) * .25 + bp(noise(d), 500, 3000) * .03 + np.sin(2 * np.pi * 120 * t) * .02
+    if name == 'storm':  # steady rain on the windows, a low wind
+        rain = bp(noise(d), 700, 7000) * .16 + (rs.random(len(t)) < .002) * bp(noise(d), 1500, 6000) * 1.5
+        wind = lp(brown(d), 250) * .35 * (1 + .5 * np.sin(2 * np.pi * .13 * t))
+        return rain + wind
+    if name == 'room':  # a quiet house at night: low hum and a slow clock tick
+        tick = np.zeros(len(t)); k = bp(noise(.03), 2000, 6000) * env(int(.03 * SR), .001, .02, 12)
+        for p in range(0, len(t) - len(k), SR): tick[p:p + len(k)] += k * .25
+        return lp(brown(d), 150) * .12 + np.sin(2 * np.pi * 60 * t) * .012 + tick
     if name == 'silence':
         return np.zeros(len(t))
     if name == 'shop':

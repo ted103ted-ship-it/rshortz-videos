@@ -237,7 +237,7 @@ export class Char {
     this.root.updateMatrixWorld(true);
     const v = this.chest.worldToLocal(new THREE.Vector3(...target));
     const r = o.r ?? .05, pt = o.point || [(hand === 'R' ? -1 : 1) * (.09 + r), -.3 + (o.up ?? 0), .06];
-    const key = hand + [v.x, v.y, v.z, ...pt, o.level || 0, ...(o.start || [])].map(n => n.toFixed(3)).join(',');
+    const key = hand + [v.x, v.y, v.z, ...pt, o.level || 0, o.down || 0, ...(o.start || [])].map(n => n.toFixed(3)).join(',');
     this._ik = this._ik || new Map(); if (this._ik.has(key)) return this._ik.get(key);
     const hs = this.hs, hy = this.head.position.y + .02 + hs / 2, side = hand === 'R' ? 1 : -1;
     // clearance of a point from a box (centre c, half sizes h); negative inside
@@ -259,6 +259,8 @@ export class Char {
       if (a[3] > .05) c += 10 * a[3] ** 2; if (a[3] < -2.6) c += 10 * (a[3] + 2.6) ** 2;
       // o.level: keep the fist's knuckle axis horizontal (how a hand holds a mug upright)
       if (o.level) { const p0 = this.armPoint(hand, a, [0, -.3, 0]), p1 = this.armPoint(hand, a, [1, -.3, 0]); c += o.level * (p1[1] - p0[1]) ** 2; }
+      // o.down: point the forearm toward the floor (picking a small thing up from above, fingertips first)
+      if (o.down) { const p0 = this.armPoint(hand, a, [0, 0, 0]), p1 = this.armPoint(hand, a, [0, -.3, 0]); c += o.down * ((p1[1] - p0[1]) / .3 + 1) ** 2; }
       // o.start: continue from a previous pose (smooth paths: no jumping between solutions)
       if (o.start) for (let i = 0; i < 4; i++) c += (o.cont ?? .02) * (a[i] - o.start[i]) ** 2;
       return c;
